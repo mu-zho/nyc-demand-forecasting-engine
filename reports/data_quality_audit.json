@@ -1,0 +1,21 @@
+{
+  "raw_total_rows": 41169720,
+  "out_of_2024_rows": 56,
+  "invalid_duration_rows": 21298,
+  "invalid_location_rows": 146201,
+  "dst_spring_forward_nonexistent_rows": 0,
+  "dst_fall_back_ambiguous_rows": 9869,
+  "valid_2024_rows": 41002579,
+  "dst_handling": {
+    "spring_forward_2024_03_10_02h": "dropped nonexistent local wall-clock rows",
+    "fall_back_2024_11_03_01h": "split 50/50 across 05:00 UTC (EDT) and 06:00 UTC (EST)",
+    "canonical_index": "8,784 monotonic UTC hours (2024 leap year)"
+  },
+  "panel_validation": {
+    "pandera_panel_passed": true,
+    "panel_rows": 263520,
+    "zero_demand_hours_pct": 0.67,
+    "unique_zones": 30,
+    "unique_utc_hours": 8784
+  }
+}

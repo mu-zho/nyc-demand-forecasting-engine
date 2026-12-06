@@ -1,0 +1,456 @@
+{
+  "ingestion": {
+    "tlc_months": 12,
+    "total_tlc_parquet_mb": 660.92,
+    "monthly_files": {
+      "2024-01": {
+        "file": "yellow_tripdata_2024-01.parquet",
+        "size_mb": 47.65,
+        "downloaded": true
+      },
+      "2024-02": {
+        "file": "yellow_tripdata_2024-02.parquet",
+        "size_mb": 48.02,
+        "downloaded": true
+      },
+      "2024-03": {
+        "file": "yellow_tripdata_2024-03.parquet",
+        "size_mb": 57.3,
+        "downloaded": true
+      },
+      "2024-04": {
+        "file": "yellow_tripdata_2024-04.parquet",
+        "size_mb": 56.39,
+        "downloaded": true
+      },
+      "2024-05": {
+        "file": "yellow_tripdata_2024-05.parquet",
+        "size_mb": 59.66,
+        "downloaded": true
+      },
+      "2024-06": {
+        "file": "yellow_tripdata_2024-06.parquet",
+        "size_mb": 57.09,
+        "downloaded": true
+      },
+      "2024-07": {
+        "file": "yellow_tripdata_2024-07.parquet",
+        "size_mb": 49.88,
+        "downloaded": true
+      },
+      "2024-08": {
+        "file": "yellow_tripdata_2024-08.parquet",
+        "size_mb": 48.7,
+        "downloaded": true
+      },
+      "2024-09": {
+        "file": "yellow_tripdata_2024-09.parquet",
+        "size_mb": 58.34,
+        "downloaded": true
+      },
+      "2024-10": {
+        "file": "yellow_tripdata_2024-10.parquet",
+        "size_mb": 61.37,
+        "downloaded": true
+      },
+      "2024-11": {
+        "file": "yellow_tripdata_2024-11.parquet",
+        "size_mb": 57.85,
+        "downloaded": true
+      },
+      "2024-12": {
+        "file": "yellow_tripdata_2024-12.parquet",
+        "size_mb": 58.67,
+        "downloaded": true
+      }
+    },
+    "zone_lookup_rows": 265,
+    "weather_hours_fetched": 8808,
+    "weather_source": "Open-Meteo Archive API (40.7128, -74.0060, UTC)"
+  },
+  "data_quality": {
+    "raw_total_rows": 41169720,
+    "out_of_2024_rows": 56,
+    "invalid_duration_rows": 21298,
+    "invalid_location_rows": 146201,
+    "dst_spring_forward_nonexistent_rows": 0,
+    "dst_fall_back_ambiguous_rows": 9869,
+    "valid_2024_rows": 41002579,
+    "dst_handling": {
+      "spring_forward_2024_03_10_02h": "dropped nonexistent local wall-clock rows",
+      "fall_back_2024_11_03_01h": "split 50/50 across 05:00 UTC (EDT) and 06:00 UTC (EST)",
+      "canonical_index": "8,784 monotonic UTC hours (2024 leap year)"
+    },
+    "panel_validation": {
+      "pandera_panel_passed": true,
+      "panel_rows": 263520,
+      "zero_demand_hours_pct": 0.67,
+      "unique_zones": 30,
+      "unique_utc_hours": 8784
+    }
+  },
+  "panel": {
+    "top_n_zones": 30,
+    "utc_hours": 8784,
+    "panel_rows": 263520,
+    "top30_train_volume_share_pct": 79.65,
+    "total_panel_trips": 32563603,
+    "zero_demand_hours_pct": 0.67,
+    "horizon_hours": 24,
+    "feature_count": 35
+  },
+  "forecasting": {
+    "alpha_opt": 0.75,
+    "splits": {
+      "train_rows": 165570,
+      "val_rows": 43920,
+      "holdout_test_rows": 43950,
+      "warmup_start_local": "2024-01-15",
+      "train_end_local": "2024-09-01",
+      "val_end_local": "2024-11-01"
+    },
+    "backtest_3fold": [
+      {
+        "fold": "Fold 1 (Jun 2024)",
+        "train_rows": 99330,
+        "eval_rows": 21600,
+        "naive_wape_pct": 20.04,
+        "naive_mae": 25.7,
+        "lgbm_wape_pct": 16.65,
+        "lgbm_mae": 21.35,
+        "lgbm_rmse": 33.86
+      },
+      {
+        "fold": "Fold 2 (Jul 2024)",
+        "train_rows": 120930,
+        "eval_rows": 22320,
+        "naive_wape_pct": 27.36,
+        "naive_mae": 29.87,
+        "lgbm_wape_pct": 19.04,
+        "lgbm_mae": 20.79,
+        "lgbm_rmse": 34.49
+      },
+      {
+        "fold": "Fold 3 (Aug 2024)",
+        "train_rows": 143250,
+        "eval_rows": 22320,
+        "naive_wape_pct": 18.83,
+        "naive_mae": 19.74,
+        "lgbm_wape_pct": 15.3,
+        "lgbm_mae": 16.03,
+        "lgbm_rmse": 26.05
+      }
+    ],
+    "backtest_mean_lgbm_wape_pct": 17.0,
+    "backtest_mean_naive_wape_pct": 22.08,
+    "conformal_calibration_val": {
+      "q_80_offset": 8.088,
+      "q_opt_offset": 13.323,
+      "raw_val_80pct_coverage_pct": 65.06,
+      "calibrated_val_80pct_coverage_pct": 80.53
+    },
+    "holdout_test": {
+      "seasonal_naive": {
+        "wape_pct": 27.72,
+        "mae": 36.56,
+        "rmse": 61.69
+      },
+      "lightgbm_point": {
+        "wape_pct": 21.37,
+        "mae": 28.19,
+        "rmse": 46.28
+      },
+      "lightgbm_quantile_calibrated": {
+        "p50_wape_pct": 22.41,
+        "p50_mae": 29.55,
+        "p50_rmse": 47.61,
+        "pinball_p10": 6.766,
+        "pinball_p50": 14.776,
+        "pinball_p_opt": 11.662,
+        "pinball_p90": 6.762,
+        "raw_80pct_coverage_pct": 59.81,
+        "calibrated_80pct_coverage_pct": 76.12,
+        "mean_interval_width_trips": 73.09
+      }
+    },
+    "top_10_shap_features": [
+      {
+        "feature": "lag_168h",
+        "label": "Demand Lag 168h (Same Hour Last Week)",
+        "mean_abs_shap": 38.9003
+      },
+      {
+        "feature": "lag_336h",
+        "label": "Demand Lag 336h (2 Weeks Ago)",
+        "mean_abs_shap": 28.0799
+      },
+      {
+        "feature": "zone_hour_te_s24",
+        "label": "Zone-Hour Historical Target Encoding (Past Only)",
+        "mean_abs_shap": 20.3759
+      },
+      {
+        "feature": "lag_24h",
+        "label": "Demand Lag 24h (Yesterday)",
+        "mean_abs_shap": 11.335
+      },
+      {
+        "feature": "doy_sin",
+        "label": "Seasonality Day-of-Year (Sin)",
+        "mean_abs_shap": 5.3411
+      },
+      {
+        "feature": "same_hour_7d_mean_s24",
+        "label": "Same-Hour 7-Day Mean (Shifted >=24h)",
+        "mean_abs_shap": 4.0396
+      },
+      {
+        "feature": "doy_cos",
+        "label": "Seasonality Day-of-Year (Cos)",
+        "mean_abs_shap": 3.36
+      },
+      {
+        "feature": "dow_sin",
+        "label": "Day-of-Week Cyclical (Sin)",
+        "mean_abs_shap": 2.3938
+      },
+      {
+        "feature": "zone_id",
+        "label": "NYC Taxi Zone ID",
+        "mean_abs_shap": 2.1723
+      },
+      {
+        "feature": "lag_48h",
+        "label": "Demand Lag 48h",
+        "mean_abs_shap": 1.338
+      }
+    ],
+    "bundle_size_mb": 3.14
+  },
+  "optimization": {
+    "base_unit_costs": {
+      "underage_cost_usd": 18.0,
+      "overage_cost_usd": 6.0,
+      "alpha_opt": 0.75
+    },
+    "holdout_policies": {
+      "seasonal_naive": {
+        "total_cost_usd": 17666172.0,
+        "underage_cost_total_usd": 12038094.0,
+        "overage_cost_total_usd": 5628078.0,
+        "cost_per_demand_trip_usd": 3.0476,
+        "unmet_trips": 668783,
+        "excess_capacity_units": 938013,
+        "unmet_demand_rate_pct": 11.54,
+        "over_capacity_rate_pct": 15.46
+      },
+      "point_p50": {
+        "total_cost_usd": 16448250.0,
+        "underage_cost_total_usd": 12985524.0,
+        "overage_cost_total_usd": 3462726.0,
+        "cost_per_demand_trip_usd": 2.8375,
+        "unmet_trips": 721418,
+        "excess_capacity_units": 577121,
+        "unmet_demand_rate_pct": 12.45,
+        "over_capacity_rate_pct": 10.21
+      },
+      "newsvendor_p_opt": {
+        "total_cost_usd": 12300936.0,
+        "underage_cost_total_usd": 4224186.0,
+        "overage_cost_total_usd": 8076750.0,
+        "cost_per_demand_trip_usd": 2.122,
+        "unmet_trips": 234677,
+        "excess_capacity_units": 1346125,
+        "unmet_demand_rate_pct": 4.05,
+        "over_capacity_rate_pct": 19.49
+      }
+    },
+    "savings_vs_naive_usd": 5365236.0,
+    "savings_vs_naive_pct": 30.37,
+    "savings_vs_p50_usd": 4147314.0,
+    "savings_vs_p50_pct": 25.21,
+    "sensitivity_scenarios": [
+      {
+        "scenario": "Conservative",
+        "underage_cost_usd": 14.0,
+        "overage_cost_usd": 7.0,
+        "alpha_opt": 0.6667,
+        "naive_cost_usd": 15929053.0,
+        "point_p50_cost_usd": 14139699.0,
+        "newsvendor_cost_usd": 12170599.0,
+        "savings_vs_p50_usd": 1969100.0,
+        "savings_vs_naive_usd": 3758454.0,
+        "unmet_demand_rate_pct": 6.01
+      },
+      {
+        "scenario": "Base Case",
+        "underage_cost_usd": 18.0,
+        "overage_cost_usd": 6.0,
+        "alpha_opt": 0.75,
+        "naive_cost_usd": 17666172.0,
+        "point_p50_cost_usd": 16448250.0,
+        "newsvendor_cost_usd": 12300936.0,
+        "savings_vs_p50_usd": 4147314.0,
+        "savings_vs_naive_usd": 5365236.0,
+        "unmet_demand_rate_pct": 4.05
+      },
+      {
+        "scenario": "Peak Surge",
+        "underage_cost_usd": 24.0,
+        "overage_cost_usd": 6.0,
+        "alpha_opt": 0.8,
+        "naive_cost_usd": 21678870.0,
+        "point_p50_cost_usd": 20776758.0,
+        "newsvendor_cost_usd": 13492164.0,
+        "savings_vs_p50_usd": 7284594.0,
+        "savings_vs_naive_usd": 8186706.0,
+        "unmet_demand_rate_pct": 3.37
+      }
+    ],
+    "weather_noise_stress_test": {
+      "n_draws": 5,
+      "temp_std_c": 1.5,
+      "wind_std_kmh": 3.5,
+      "precip_flip_prob": 0.15,
+      "clean_p50_wape_pct": 22.41,
+      "noisy_p50_wape_pct": 22.36,
+      "wape_delta_pp": -0.049,
+      "clean_newsvendor_cost_usd": 12300906.0,
+      "noisy_newsvendor_cost_usd": 12326136.0,
+      "cost_delta_pct": 0.21,
+      "noisy_80pct_coverage_pct": 76.42
+    }
+  },
+  "monitoring": {
+    "reference_window": "2024-01-15 to < 2024-09-01",
+    "current_window": ">= 2024-11-01",
+    "reference_rows": 165570,
+    "current_rows": 43950,
+    "monitored_columns": 15,
+    "drifted_columns_count": 11,
+    "drift_share_pct": 73.33,
+    "html_report_path": "reports/evidently_drift_report.html",
+    "column_drifts": [
+      {
+        "column": "temperature_2m",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.86041,
+        "drifted": true,
+        "shift_summary": "14.553 -> 5.742"
+      },
+      {
+        "column": "wind_speed_10m",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.33654,
+        "drifted": true,
+        "shift_summary": "12.906 -> 10.675"
+      },
+      {
+        "column": "rolling_mean_168h_s24",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.33133,
+        "drifted": true,
+        "shift_summary": "120.3 -> 135.635"
+      },
+      {
+        "column": "rolling_std_24h_s24",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.20356,
+        "drifted": true,
+        "shift_summary": "81.905 -> 90.203"
+      },
+      {
+        "column": "lag_168h",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.16884,
+        "drifted": true,
+        "shift_summary": "120.367 -> 138.019"
+      },
+      {
+        "column": "zone_hour_te_s24",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.13486,
+        "drifted": true,
+        "shift_summary": "118.73 -> 122.909"
+      },
+      {
+        "column": "predicted_p_opt",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.12403,
+        "drifted": true,
+        "shift_summary": "144.772 -> 158.031"
+      },
+      {
+        "column": "is_freezing",
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1,
+        "stat_value": 0.12092,
+        "drifted": true,
+        "shift_summary": "0.093 -> 0.216"
+      },
+      {
+        "column": "lag_24h",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.11969,
+        "drifted": true,
+        "shift_summary": "120.162 -> 132.654"
+      },
+      {
+        "column": "trip_count",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.11296,
+        "drifted": true,
+        "shift_summary": "120.107 -> 131.894"
+      },
+      {
+        "column": "relative_humidity_2m",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.10789,
+        "drifted": true,
+        "shift_summary": "69.649 -> 67.765"
+      },
+      {
+        "column": "precipitation",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.06002,
+        "drifted": false,
+        "shift_summary": "0.176 -> 0.125"
+      },
+      {
+        "column": "is_holiday",
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1,
+        "stat_value": 0.05869,
+        "drifted": false,
+        "shift_summary": "0.03 -> 0.066"
+      },
+      {
+        "column": "rain",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.05661,
+        "drifted": false,
+        "shift_summary": "0.168 -> 0.12"
+      },
+      {
+        "column": "snowfall",
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1,
+        "stat_value": 0.03711,
+        "drifted": false,
+        "shift_summary": "0.006 -> 0.004"
+      }
+    ]
+  }
+}

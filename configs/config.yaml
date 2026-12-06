@@ -1,0 +1,104 @@
+project:
+  name: nyc-demand-forecasting-engine
+  random_seed: 42
+  timezone: America/New_York
+  year: 2024
+
+data_sources:
+  tlc_base_url: "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_{month}.parquet"
+  zone_lookup_url: "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+  open_meteo_url: "https://archive-api.open-meteo.com/v1/archive"
+  months:
+    - "2024-01"
+    - "2024-02"
+    - "2024-03"
+    - "2024-04"
+    - "2024-05"
+    - "2024-06"
+    - "2024-07"
+    - "2024-08"
+    - "2024-09"
+    - "2024-10"
+    - "2024-11"
+    - "2024-12"
+  weather_location:
+    latitude: 40.7128
+    longitude: -74.0060
+    start_date: "2024-01-01"
+    end_date: "2025-01-01"
+    hourly_variables:
+      - temperature_2m
+      - precipitation
+      - rain
+      - snowfall
+      - wind_speed_10m
+      - relative_humidity_2m
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  models_dir: models
+  app_data_dir: app/data
+  reports_dir: reports
+  figures_dir: reports/figures
+  metrics_summary_path: reports/metrics_summary.json
+  data_quality_audit_path: reports/data_quality_audit.json
+  drift_report_path: reports/evidently_drift_report.html
+
+panel:
+  top_n_zones: 30
+  horizon_hours: 24
+  min_duration_minutes: 0.0
+  max_duration_minutes: 720.0
+  min_location_id: 1
+  max_location_id: 263
+  airport_zone_ids: [132, 138, 1]
+
+temporal_splits:
+  warmup_start_local: "2024-01-15"
+  train_end_local: "2024-09-01"
+  val_end_local: "2024-11-01"
+  backtest_folds:
+    - name: "Fold 1 (Jun 2024)"
+      train_end: "2024-06-01"
+      val_end: "2024-07-01"
+    - name: "Fold 2 (Jul 2024)"
+      train_end: "2024-07-01"
+      val_end: "2024-08-01"
+    - name: "Fold 3 (Aug 2024)"
+      train_end: "2024-08-01"
+      val_end: "2024-09-01"
+
+forecasting:
+  quantiles: [0.10, 0.50, 0.75, 0.90]
+  target_interval_coverage: 0.80
+  lgbm_params:
+    n_estimators: 300
+    learning_rate: 0.05
+    num_leaves: 63
+    min_child_samples: 40
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    n_jobs: -1
+
+newsvendor:
+  underage_cost_usd: 18.0
+  overage_cost_usd: 6.0
+  sensitivity_scenarios:
+    - name: "Conservative"
+      underage_cost_usd: 14.0
+      overage_cost_usd: 7.0
+    - name: "Base Case"
+      underage_cost_usd: 18.0
+      overage_cost_usd: 6.0
+    - name: "Peak Surge"
+      underage_cost_usd: 24.0
+      overage_cost_usd: 6.0
+
+weather_noise_simulation:
+  n_draws: 5
+  temp_std_c: 1.5
+  wind_std_kmh: 3.5
+  precip_rel_std: 0.35
+  precip_flip_prob: 0.15
