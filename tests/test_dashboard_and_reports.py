@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 
 from pypdf import PdfReader
 from streamlit.testing.v1 import AppTest
@@ -90,3 +92,20 @@ def test_repo_hygiene_no_pdf_generator_script_or_reportlab() -> None:
 
     pyproject_text = resolve_path("pyproject.toml").read_text(encoding="utf-8").lower()
     assert "reportlab" not in pyproject_text
+
+
+def test_dashboard_runtime_imports_stay_decoupled_from_training_deps() -> None:
+    """Importing capacity optimizer for Streamlit UI must not eagerly load training packages."""
+    code = (
+        "import sys, src.models.capacity_optimizer; "
+        "heavy = {'polars', 'duckdb', 'pandera', 'mlflow'} & set(sys.modules); "
+        "assert not heavy, f'Unexpected heavy imports: {heavy}'"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=str(resolve_path(".")),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr or proc.stdout

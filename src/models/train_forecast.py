@@ -9,7 +9,6 @@ from typing import Any
 
 import joblib
 import lightgbm as lgb
-import mlflow
 import numpy as np
 import pandas as pd
 import polars as pl
@@ -332,6 +331,8 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     holdout_out.to_parquet(app_data_dir / "holdout_predictions.parquet", index=False, compression="zstd")
 
     # 8. Log experiment to local MLflow SQLite store
+    import mlflow
+
     mlflow_db_path = resolve_path("mlflow.db").as_posix()
     mlflow.set_tracking_uri(f"sqlite:///{mlflow_db_path}")
     mlflow.set_experiment("nyc-demand-forecasting")

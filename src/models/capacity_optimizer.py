@@ -3,17 +3,12 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
-import polars as pl
 
-from src.features.build_panel import MODEL_FEATURES
-from src.models.train_forecast import apply_calibrated_quantiles, compute_wape
 from src.utils.config import load_config, resolve_path, update_metrics_summary
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
@@ -85,6 +80,14 @@ def interpolate_quantile_capacity(
 
 def simulate_weather_noise_impact(cfg: dict[str, Any]) -> dict[str, Any]:
     """Stress-test Holdout forecast & Newsvendor cost under realistic 24h weather forecast errors."""
+    from datetime import datetime
+
+    import joblib
+    import polars as pl
+
+    from src.features.build_panel import MODEL_FEATURES
+    from src.models.train_forecast import apply_calibrated_quantiles, compute_wape
+
     proc_dir = resolve_path(cfg["paths"]["processed_dir"])
     app_data_dir = resolve_path(cfg["paths"]["app_data_dir"])
     bundle = joblib.load(app_data_dir / "forecast_bundle.joblib")
