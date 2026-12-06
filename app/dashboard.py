@@ -87,22 +87,27 @@ def _render_executive_tab(data: dict[str, Any]) -> None:
         "Holdout Newsvendor cost",
         f"${holdout_nv['total_cost_usd'] / 1e6:.2f}M",
         delta=f"-{opt['savings_vs_p50_pct']:.2f}% vs P50",
-        delta_color="normal",
+        delta_color="inverse",
         border=True,
+        height="stretch",
     )
     c2.metric(
         "Savings vs Point P50",
         f"${opt['savings_vs_p50_usd'] / 1e6:.2f}M",
         delta=f"Unmet {holdout_nv['unmet_demand_rate_pct']:.2f}% (was {holdout_p50['unmet_demand_rate_pct']:.2f}%)",
         delta_color="normal",
+        delta_arrow="off",
         border=True,
+        height="stretch",
     )
     c3.metric(
         "Holdout Point WAPE",
         f"{holdout_fc['lightgbm_point']['wape_pct']:.2f}%",
         delta=f"Naive: {holdout_fc['seasonal_naive']['wape_pct']:.2f}%",
         delta_color="off",
+        delta_arrow="off",
         border=True,
+        height="stretch",
     )
     cal_cov = holdout_fc["lightgbm_quantile_calibrated"]["calibrated_80pct_coverage_pct"]
     raw_cov = holdout_fc["lightgbm_quantile_calibrated"]["raw_80pct_coverage_pct"]
@@ -112,6 +117,7 @@ def _render_executive_tab(data: dict[str, Any]) -> None:
         delta=f"+{cal_cov - raw_cov:.2f} pp vs raw ({raw_cov:.2f}%)",
         delta_color="normal",
         border=True,
+        height="stretch",
     )
 
     col_left, col_right = st.columns([1.15, 1.0], gap="medium")
@@ -253,16 +259,52 @@ def _render_zone_forecast_tab(data: dict[str, Any]) -> None:
     zone_wape = (
         100.0 * np.sum(np.abs(zdf["trip_count"] - zdf["pred_p50"])) / max(float(zdf["trip_count"].sum()), 1.0)
     )
+    zone_naive_wape = (
+        100.0 * np.sum(np.abs(zdf["trip_count"] - zdf["lag_168h"])) / max(float(zdf["trip_count"].sum()), 1.0)
+    )
     zone_cov = float(np.mean((zdf["trip_count"] >= zdf["pred_p10"]) & (zdf["trip_count"] <= zdf["pred_p90"])) * 100.0)
+    peak_trips = int(zdf["trip_count"].max())
     wet_hours = int((zdf["precipitation"] > 0.1).sum())
     temp_min = float(zdf["temperature_2m"].min())
     temp_max = float(zdf["temperature_2m"].max())
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Zone mean demand", f"{zdf['trip_count'].mean():.1f} trips/hr", border=True)
-    m2.metric("Window P50 WAPE", f"{zone_wape:.2f}%", border=True)
-    m3.metric("Window 80% coverage", f"{zone_cov:.1f}%", border=True)
-    m4.metric("Weather regime", f"{temp_min:.0f} to {temp_max:.0f} C", delta=f"{wet_hours} precip hrs", delta_color="off", border=True)
+    m1.metric(
+        "Zone mean demand",
+        f"{zdf['trip_count'].mean():.1f} trips/hr",
+        delta=f"Peak: {peak_trips} trips/hr",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    m2.metric(
+        "Window P50 WAPE",
+        f"{zone_wape:.2f}%",
+        delta=f"Naive: {zone_naive_wape:.2f}%",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    m3.metric(
+        "Window 80% coverage",
+        f"{zone_cov:.1f}%",
+        delta="Target: 80.0%",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    m4.metric(
+        "Weather regime",
+        f"{temp_min:.0f} to {temp_max:.0f} C",
+        delta=f"{wet_hours} precip hrs",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
 
     series_rows = [
         {
@@ -352,7 +394,7 @@ def _render_capacity_simulator_tab(data: dict[str, Any]) -> None:
 
     with st.container(border=True):
         st.subheader("Asymmetric cost presets and parameters")
-        p1, p2, p3, _ = st.columns([1, 1, 1, 1.5])
+        p1, p2, p3 = st.columns(3)
         if p1.button("Conservative ($14 / $7)", width="stretch"):
             st.session_state["sim_cu"] = 14.0
             st.session_state["sim_co"] = 7.0
@@ -401,10 +443,40 @@ def _render_capacity_simulator_tab(data: dict[str, Any]) -> None:
     savings_pct = 100.0 * savings_p50 / max(res_p50["total_cost_usd"], 1.0)
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Critical fractile alpha*", f"{alpha_sim:.3f}", border=True)
-    k2.metric("Simulated Holdout cost", f"${res_sim['total_cost_usd'] / 1e6:.2f}M", border=True)
-    k3.metric("Savings vs Median P50", f"${savings_p50 / 1e6:.2f}M", delta=f"{savings_pct:.2f}% reduction", border=True)
-    k4.metric("Unmet demand rate", f"{res_sim['unmet_demand_rate_pct']:.2f}%", delta=f"P50: {res_p50['unmet_demand_rate_pct']:.2f}%", delta_color="off", border=True)
+    k1.metric(
+        "Critical fractile alpha*",
+        f"{alpha_sim:.3f}",
+        delta=f"c_u ${c_u:.0f} / c_o ${c_o:.1f}",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    k2.metric(
+        "Simulated Holdout cost",
+        f"${res_sim['total_cost_usd'] / 1e6:.2f}M",
+        delta=f"Naive: ${res_naive['total_cost_usd'] / 1e6:.2f}M",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    k3.metric(
+        "Savings vs Median P50",
+        f"${savings_p50 / 1e6:.2f}M",
+        delta=f"{savings_pct:.2f}% reduction",
+        border=True,
+        height="stretch",
+    )
+    k4.metric(
+        "Unmet demand rate",
+        f"{res_sim['unmet_demand_rate_pct']:.2f}%",
+        delta=f"P50: {res_p50['unmet_demand_rate_pct']:.2f}%",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
 
     c_left, c_right = st.columns([1.15, 1.0], gap="medium")
     with c_left:
@@ -503,11 +575,29 @@ def _render_drift_audit_tab(data: dict[str, Any]) -> None:
         f"{mon['drifted_columns_count']} / {mon['monitored_columns']}",
         delta=f"{mon['drift_share_pct']:.2f}% drifted (alpha=0.10)",
         delta_color="off",
+        delta_arrow="off",
         border=True,
+        height="stretch",
     )
     top_col = mon["column_drifts"][0]
-    m2.metric("Largest regime shift", top_col["column"], delta=f"stat {top_col['stat_value']:.3f} ({top_col['shift_summary']})", delta_color="off", border=True)
-    m3.metric("Validated 2024 pickups", f"{audit['valid_2024_rows']:,}", delta=f"from {audit['raw_total_rows']:,} raw rows", delta_color="off", border=True)
+    m2.metric(
+        "Largest regime shift",
+        top_col["column"],
+        delta=f"stat {top_col['stat_value']:.3f} ({top_col['shift_summary']})",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    m3.metric(
+        "Validated 2024 pickups",
+        f"{audit['valid_2024_rows']:,}",
+        delta=f"from {audit['raw_total_rows']:,} raw rows",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
 
     c1, c2 = st.columns([1.1, 1.0], gap="medium")
     drifts_df = pd.DataFrame(mon["column_drifts"])
