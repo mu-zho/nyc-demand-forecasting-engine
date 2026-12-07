@@ -83,13 +83,13 @@ def run_ingestion(config_path: str | Path | None = None) -> dict[str, Any]:
     raw_dir.mkdir(parents=True, exist_ok=True)
     app_data_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Zone lookup CSV
+    # Zone lookup CSV
     zone_dest = raw_dir / "taxi_zone_lookup.csv"
     _, zone_dl, zone_bytes = _download_file(cfg["data_sources"]["zone_lookup_url"], zone_dest)
     shutil.copy2(zone_dest, app_data_dir / "taxi_zone_lookup.csv")
     zone_df = pl.read_csv(zone_dest)
 
-    # 2. 12 monthly TLC Yellow Taxi 2024 Parquet files
+    # Monthly TLC Yellow Taxi 2024 Parquet files
     months: list[str] = cfg["data_sources"]["months"]
     tlc_base: str = cfg["data_sources"]["tlc_base_url"]
     tasks = [(m, tlc_base.format(month=m), raw_dir / f"yellow_tripdata_{m}.parquet") for m in months]
@@ -107,7 +107,7 @@ def run_ingestion(config_path: str | Path | None = None) -> dict[str, Any]:
             }
             logger.info("%s: %.2f MB (%s)", dest.name, size_bytes / (1024 * 1024), "fetched" if downloaded else "cached")
 
-    # 3. Open-Meteo hourly weather
+    # Open-Meteo hourly weather
     weather_path = raw_dir / "nyc_weather_2024.parquet"
     weather_df = download_open_meteo_weather(cfg, weather_path)
 

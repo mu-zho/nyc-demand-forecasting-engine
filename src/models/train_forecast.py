@@ -151,7 +151,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     panel_pd = panel_pl.filter(pl.col("local_date") >= warmup_date).to_pandas()
     panel_pd["local_date_py"] = pd.to_datetime(panel_pd["local_date"]).dt.date
 
-    # 1. 3-Fold Expanding-Window Backtest inside Train (< 2024-09-01)
+    # Chronological 3-fold expanding backtest inside Train (< 2024-09-01).
     fold_records: list[dict[str, Any]] = []
     for fold in cfg["temporal_splits"]["backtest_folds"]:
         f_train_end = datetime.strptime(fold["train_end"], "%Y-%m-%d").date()
@@ -185,7 +185,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     backtest_df.to_parquet(app_data_dir / "backtest_folds.parquet", index=False, compression="zstd")
     logger.info("3-fold backtest mean LightGBM WAPE: %.2f%% vs Naive %.2f%%", backtest_df["lgbm_wape_pct"].mean(), backtest_df["naive_wape_pct"].mean())
 
-    # 2. Chronological Train / Val / Holdout Split
+    # Chronological Train / Val / Holdout split.
     train_df = panel_pd[panel_pd["local_date_py"] < train_end_date].copy()
     val_df = panel_pd[(panel_pd["local_date_py"] >= train_end_date) & (panel_pd["local_date_py"] < val_end_date)].copy()
     test_df = panel_pd[panel_pd["local_date_py"] >= val_end_date].copy()
@@ -194,7 +194,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     X_val, y_val = _prepare_X(val_df), val_df["trip_count"].to_numpy(dtype=float)
     X_test, y_test = _prepare_X(test_df), test_df["trip_count"].to_numpy(dtype=float)
 
-    # 3. Fit Point + Quantile LightGBM models
+    # Fit Point and Quantile LightGBM models.
     point_model = _make_lgbm("regression", lgb_params, seed)
     point_model.fit(X_train, y_train, categorical_feature=["zone_id"])
 
@@ -204,7 +204,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
         qm.fit(X_train, y_train, categorical_feature=["zone_id"])
         q_models[q_key] = qm
 
-    # 4. Conformal calibration on Validation (2024-09..10)
+    # Fit split-conformal offsets on Validation (2024-09..10).
     p10_val_raw = q_models["p10"].predict(X_val)
     p50_val_raw = q_models["p50"].predict(X_val)
     p_opt_val_raw = q_models["p_opt"].predict(X_val)
@@ -225,7 +225,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     raw_val_cov = float(np.mean((y_val >= p10_val_raw) & (y_val <= p90_val_raw)) * 100.0)
     cal_val_cov = float(np.mean((y_val >= p10_val_c) & (y_val <= p90_val_c)) * 100.0)
 
-    # 5. Evaluate Holdout Test (2024-11..12)
+    # Evaluate Holdout Test (2024-11..12).
     naive_test = np.maximum(0.0, test_df["lag_168h"].to_numpy(dtype=float))
     point_test = np.maximum(0.0, point_model.predict(X_test))
 
@@ -266,7 +266,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
         },
     }
 
-    # 6. Global SHAP Explainability on P_opt model (2,000 stratified holdout rows)
+    # Global SHAP on P_opt across 2,000 stratified holdout rows.
     shap_sample = test_df.sample(n=min(2000, len(test_df)), random_state=seed)
     X_shap = _prepare_X(shap_sample)
     explainer = shap.TreeExplainer(q_models["p_opt"])
@@ -285,7 +285,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     )
     shap_df.to_parquet(app_data_dir / "global_shap_importance.parquet", index=False, compression="zstd")
 
-    # 7. Save compact inference bundle + holdout predictions
+    # Export compact inference bundle and holdout predictions.
     bundle = {
         "feature_names": MODEL_FEATURES,
         "feature_labels": FEATURE_LABELS,
@@ -330,7 +330,7 @@ def run_training_pipeline(config_path: str | Path | None = None) -> dict[str, An
     holdout_out["pred_p90"] = np.round(p90_t, 2)
     holdout_out.to_parquet(app_data_dir / "holdout_predictions.parquet", index=False, compression="zstd")
 
-    # 8. Log experiment to local MLflow SQLite store
+    # Log experiment to local MLflow SQLite store.
     import mlflow
 
     mlflow_db_path = resolve_path("mlflow.db").as_posix()
