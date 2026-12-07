@@ -9,7 +9,7 @@
 
 Day-ahead probabilistic taxi demand forecasting (`h = 24h`), Split Conformal calibration, and exact Newsvendor fleet capacity optimization built on 41.17M raw 2024 NYC TLC trips and Open-Meteo hourly weather. Maps calibrated demand distributions to cost-minimizing dispatch targets (`alpha* = 0.75`) instead of symmetric `P50` medians. All metrics below come from [`reports/metrics_summary.json`](reports/metrics_summary.json) and match [`docs/NYC_Demand_Forecasting_Case_Study.pdf`](docs/NYC_Demand_Forecasting_Case_Study.pdf).
 
-**Live Demo:** [Open Interactive Streamlit Capacity Simulator](https://nyc-demand-forecasting-engine.streamlit.app/) | [View 6-Slide Case Study PDF](docs/NYC_Demand_Forecasting_Case_Study.pdf)
+**Live Demo:** [Open Interactive Streamlit Capacity Simulator](https://nyc-demand-forecasting-engine.streamlit.app/) | [View 9-Slide Case Study PDF](docs/NYC_Demand_Forecasting_Case_Study.pdf)
 
 ---
 
@@ -90,7 +90,7 @@ nyc-demand-forecasting-engine/
 ├── configs/
 │   └── config.yaml                 # Centralized data URLs, splits, LightGBM & cost params
 ├── docs/
-│   └── NYC_Demand_Forecasting_Case_Study.pdf # 6-slide minimalist PDF case study
+│   └── NYC_Demand_Forecasting_Case_Study.pdf # 9-slide minimalist PDF case study
 ├── reports/
 │   ├── figures/                    # 4 tracked Matplotlib analytical PNG charts
 │   ├── data_quality_audit.json     # Raw-to-panel reconciliation & DST audit log

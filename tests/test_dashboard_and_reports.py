@@ -21,12 +21,12 @@ def test_streamlit_dashboard_renders_without_exceptions() -> None:
     assert len(at.metric) >= 4
 
 
-def test_case_study_pdf_has_exact_six_pages_and_no_cliche_copy() -> None:
-    """Verify docs/NYC_Demand_Forecasting_Case_Study.pdf has 6 slides and clean text."""
+def test_case_study_pdf_has_exact_nine_pages_and_no_cliche_copy() -> None:
+    """Verify docs/NYC_Demand_Forecasting_Case_Study.pdf has 9 slides and clean text."""
     pdf_path = resolve_path("docs/NYC_Demand_Forecasting_Case_Study.pdf")
     assert pdf_path.exists()
     reader = PdfReader(str(pdf_path))
-    assert len(reader.pages) == 6
+    assert len(reader.pages) == 9
 
     full_text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "41,002,579" in full_text
