@@ -65,14 +65,28 @@ A centralized YAML contract ([`configs/config.yaml`](configs/config.yaml)) and s
 
 ## Key Engineering Decisions
 
-- **DuckDB Streaming & Daylight Saving Time Governance ([`src/features/build_panel.py`](src/features/build_panel.py), [`src/data/validate.py`](src/data/validate.py)):** Scans all 12 monthly TLC files (`660.92 MB`) via `union_by_name=true` (`41,169,720 -> 41,002,579` valid 2024 pickups). Excludes nonexistent `2024-03-10 02:00` Spring-Forward rows (`0` rows), splits `9,869` ambiguous `2024-11-03 01:00` Fall-Back trips 50/50 onto `05:00 UTC` (EDT) and `06:00 UTC` (EST), zero-fills empty hours (`0.67%`), and passes Pandera schema validation (`30` Train-selected zones x `8,784` UTC hours = `263,520` rows, `79.65%` city volume).
-- **Strict Day-Ahead Anti-Leakage (`h = 24h`) ([`tests/test_anti_leakage.py`](tests/test_anti_leakage.py)):** Every autoregressive lag (`lag_24h` through `lag_336h`), rolling statistic (`*_s24`), and daily target encoding (`zone_hour_te_s24`) enforces `shift >= 24h` with past-date-only cumulative averages and Train-only Top-30 selection (`< 2024-09-01`).
-- **Monotonic Split Conformal Quantiles ([`src/models/train_forecast.py`](src/models/train_forecast.py)):** Fits Validation conformal offsets (`q_80`, `q_opt`) on `[P10, P90]` and `P75`, followed by row-wise monotonic sorting (`0 <= P10 <= P50 <= P_opt <= P90`), serialized into a `3.14 MB` Joblib bundle whose runtime optimization module stays decoupled from heavy training packages.
-- **Evidently Seasonal Drift Monitoring ([`src/monitoring/drift_report.py`](src/monitoring/drift_report.py)):** Comparing Train (`165,570` rows) against Nov–Dec Holdout (`43,950` rows) flags **11 of 15** monitored signals (**73.33%**) above `0.10`, led by `temperature_2m` (`Wasserstein = 0.860`, mean `14.55 -> 5.74 C`) and holiday demand lift (`120.11 -> 131.89` trips/hr), signaling scheduled monthly recalibration.
+### 1. DuckDB Streaming & Daylight Saving Time Governance
 
-<p>
-  <img src="reports/figures/shap_demand_drivers.png" width="49%" alt="Top Day-Ahead SHAP Demand Drivers" />
-  <img src="reports/figures/temporal_drift_summary.png" width="49%" alt="Evidently Temporal Drift Distance Summary" />
+Scans all 12 monthly TLC files (`660.92 MB`) via `union_by_name=true` (`41,169,720 -> 41,002,579` valid 2024 pickups) ([`src/features/build_panel.py`](src/features/build_panel.py), [`src/data/validate.py`](src/data/validate.py)). Excludes nonexistent `2024-03-10 02:00` Spring-Forward rows (`0` rows), splits `9,869` ambiguous `2024-11-03 01:00` Fall-Back trips 50/50 onto `05:00 UTC` (EDT) and `06:00 UTC` (EST), zero-fills empty hours (`0.67%`), and passes Pandera schema validation (`30` Train-selected zones x `8,784` UTC hours = `263,520` rows, `79.65%` city volume).
+
+### 2. Strict Day-Ahead Anti-Leakage (`h = 24h`)
+
+Every autoregressive lag (`lag_24h` through `lag_336h`), rolling statistic (`*_s24`), and daily target encoding (`zone_hour_te_s24`) enforces `shift >= 24h` with past-date-only cumulative averages and Train-only Top-30 selection (`< 2024-09-01`) ([`tests/test_anti_leakage.py`](tests/test_anti_leakage.py)).
+
+### 3. Monotonic Split Conformal Quantiles & SHAP Drivers
+
+Fits Validation conformal offsets (`q_80`, `q_opt`) on `[P10, P90]` and `P75`, followed by row-wise monotonic sorting (`0 <= P10 <= P50 <= P_opt <= P90`), serialized into a `3.14 MB` Joblib bundle whose runtime optimization module stays decoupled from heavy training packages ([`src/models/train_forecast.py`](src/models/train_forecast.py)).
+
+<p align="center">
+  <img src="reports/figures/shap_demand_drivers.png" width="72%" alt="Top Day-Ahead SHAP Demand Drivers" />
+</p>
+
+### 4. Evidently Seasonal Drift Monitoring
+
+Comparing Train (`165,570` rows) against Nov–Dec Holdout (`43,950` rows) flags **11 of 15** monitored signals (**73.33%**) above `0.10` ([`src/monitoring/drift_report.py`](src/monitoring/drift_report.py)), led by `temperature_2m` (`Wasserstein = 0.860`, mean `14.55 -> 5.74 C`) and holiday demand lift (`120.11 -> 131.89` trips/hr), signaling scheduled monthly recalibration.
+
+<p align="center">
+  <img src="reports/figures/temporal_drift_summary.png" width="72%" alt="Evidently Temporal Drift Distance Summary" />
 </p>
 
 ---
